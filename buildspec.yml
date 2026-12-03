@@ -26,6 +26,9 @@ phases:
           sleep 2
         done
       - docker info || (echo "Docker failed to start" && cat /tmp/dockerd.log && exit 1)
+      # ECS runs on ARM64 (Graviton) but CodeBuild ARM_CONTAINER is not offered
+      # in ap-southeast-4, so register QEMU to build linux/arm64 on x86.
+      - docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3 --install arm64
       - npm install -g pnpm@9
       - pnpm install --frozen-lockfile
       - export IMAGE_TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:8}
@@ -43,11 +46,9 @@ phases:
       - export COMMIT_MESSAGE="$(git log -1 --pretty=%s 2>/dev/null || echo '')"
       - export COMMIT_SHA="${CODEBUILD_RESOLVED_SOURCE_VERSION:-$CODEBUILD_SOURCE_VERSION}"
       - pnpm run build
-      - echo Building Docker image...
+      - echo Building and pushing linux/arm64 Docker image...
       - IMAGE_URI="$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$IMAGE_REPO_NAME:$IMAGE_TAG"
-      - docker build -t $IMAGE_URI .
-      - echo Pushing Docker image...
-      - docker push $IMAGE_URI
+      - docker buildx build --platform linux/arm64 -t $IMAGE_URI --push .
 
   post_build:
     commands:

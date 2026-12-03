@@ -1,4 +1,7 @@
-FROM public.ecr.aws/docker/library/node:24-alpine AS builder
+# The builder runs on the build host's platform (no emulation) because only
+# its arch-independent dist output is copied. The production stage targets
+# the platform passed to buildx (linux/arm64 for ECS on Graviton).
+FROM --platform=$BUILDPLATFORM public.ecr.aws/docker/library/node:24-alpine AS builder
 
 WORKDIR /app
 

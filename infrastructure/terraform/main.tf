@@ -51,7 +51,7 @@ module "ecr_repository" {
 
 # ECS HTTP runtime
 module "ecs_http_service" {
-  source = "github.com/jch254/terraform-modules//ecs-http-service?ref=1.19.1"
+  source = "github.com/jch254/terraform-modules//ecs-http-service?ref=1.21.0"
 
   name        = var.name
   environment = var.environment
@@ -165,7 +165,16 @@ module "ecs_http_service" {
   deployment_circuit_breaker_rollback = true
   container_insights                  = "disabled"
   operating_system_family             = "LINUX"
-  cpu_architecture                    = "X86_64"
+  cpu_architecture                    = "ARM64"
+
+  # Demo service: Spot interruptions are acceptable. FARGATE stays associated
+  # with the cluster as an on-demand fallback but carries no base or weight.
+  capacity_provider_strategy = [
+    {
+      capacity_provider = "FARGATE_SPOT"
+      weight            = 1
+    }
+  ]
 
   depends_on = [module.app_runtime_iam]
 }
@@ -219,7 +228,7 @@ module "app_runtime_iam" {
 
 # IAM — CodeBuild Terraform deploy role
 module "codebuild_terraform_role" {
-  source = "github.com/jch254/terraform-modules//codebuild-terraform-role?ref=1.19.1"
+  source = "github.com/jch254/terraform-modules//codebuild-terraform-role?ref=1.21.0"
 
   name        = var.name
   environment = var.environment
