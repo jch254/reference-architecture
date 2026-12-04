@@ -382,6 +382,34 @@ docker compose up --build
 
 Starts the app, DynamoDB Local, and creates the table automatically.
 
+## Testing
+
+Four suites, each run from its own folder. Every package uses pnpm 11.
+
+| Suite | Where | Command | What it covers |
+|---|---|---|---|
+| Backend unit | repo root | `pnpm test` | NestJS services, controllers, guards, middleware and the Lambda entry, with DynamoDB mocked |
+| Web unit | `src/frontend` | `pnpm test` | React components and the API client in jsdom |
+| Mobile unit | `src/mobile` | `pnpm test` | Screens, navigation, auth and the API client |
+| Web end to end | `src/e2e` | `pnpm test:fresh` | The built app in a real browser against DynamoDB Local |
+
+`pnpm test:cov` in the first three reports coverage and fails below the floor set in that package's test config (`jest.config.js`, `src/frontend/vite.config.ts`, `src/mobile/jest.config.js`). Raise a floor when coverage rises; do not lower one to get a change through.
+
+End to end:
+
+```bash
+docker compose up -d dynamodb-local
+cd src/e2e
+pnpm install
+pnpm test:fresh
+```
+
+`test:fresh` builds the backend and the web app into `src/e2e/app-build`, then Playwright starts that build on port 3100 and plays it in Chrome: the signed-out page, magic-link sign-in and sign-out, creating, renaming and deleting records, the request log, and isolation between tenants. `pnpm test` reruns against the last build. Each test gets a tenant of its own on a `<slug>.localhost` subdomain, and the suite recreates its own table (`reference-architecture-e2e`) on every run. It refuses any DynamoDB endpoint that is not local.
+
+Tests sign in without email by sending the cookie secret in `x-cookie-secret` to `POST /api/auth/request-link`, which returns the token. The OIDC profile and the mobile app have no end-to-end tests yet; the mobile screens carry `testID` props ready for one.
+
+In CI, `.github/workflows/test.yml` runs lint, the three unit suites with coverage, and the end-to-end suite on every pull request and push to `main`. The CodeBuild buildspecs run the backend unit tests before building, so a failure there stops the deploy.
+
 ## Usage
 - used as a reference architecture, not a product
 - copied and adapted for new apps
@@ -398,6 +426,7 @@ Decide before scaffolding:
 2. **Auth provider** — `none` | `internal_magic_link` | `oidc`
 3. **Frontend/mobile auth surface** — none | magic-link form | Auth0 SPA/mobile flow
 4. **User model needed immediately?** — yes | no
+5. **Test layers**: the unit suites and their coverage floors always come along. Keep or drop the web end-to-end suite (`src/e2e`) on purpose, and rewrite its flows for the new app's pages (see [Testing](#testing)).
 
 Typical profiles:
 
