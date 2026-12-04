@@ -1,0 +1,2 @@
+# Makes this folder its own pnpm root, apart from the backend's at the repo root.
+packages: []

@@ -1,0 +1,14 @@
+{
+  "name": "reference-architecture-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "description": "End-to-end tests: the built app in a real browser against DynamoDB Local",
+  "scripts": {
+    "build:app": "./build-app.sh",
+    "test": "playwright test",
+    "test:fresh": "./build-app.sh && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
