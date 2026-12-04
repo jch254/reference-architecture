@@ -39,6 +39,7 @@ export default function VerifyScreen({ route }: Props) {
       <Typography variant="caption">Tap the link in the email to sign in automatically, or paste the token below.</Typography>
       <Spacer size={24} />
       <TextInput
+        testID="verify-token"
         style={styles.input}
         placeholder="Paste token here"
         autoCapitalize="none"
@@ -47,7 +48,7 @@ export default function VerifyScreen({ route }: Props) {
         onChangeText={setOtp}
       />
       <Spacer />
-      <Button title={loading ? 'Verifying…' : 'Verify'} onPress={handleVerify} disabled={loading} />
+      <Button testID="verify-submit" title={loading ? 'Verifying…' : 'Verify'} onPress={handleVerify} disabled={loading} />
     </ScreenLayout>
   );
 }

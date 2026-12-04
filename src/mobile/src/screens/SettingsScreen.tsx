@@ -18,7 +18,7 @@ export default function SettingsScreen() {
       <Spacer size={16} />
       {email && <Typography variant="body">{email}</Typography>}
       <Spacer size={24} />
-      <Button title="Sign Out" onPress={handleSignOut} variant="secondary" />
+      <Button testID="settings-sign-out" title="Sign Out" onPress={handleSignOut} variant="secondary" />
     </ScreenLayout>
   );
 }

@@ -92,6 +92,7 @@ export default function ExampleDetailScreen({ route, navigation }: Props) {
       {isEditing ? (
         <>
           <TextInput
+            testID="example-detail-name"
             style={styles.input}
             value={editName}
             onChangeText={setEditName}
@@ -99,12 +100,13 @@ export default function ExampleDetailScreen({ route, navigation }: Props) {
           />
           <Spacer />
           <Button
+            testID="example-detail-save"
             title={updateExample.isPending ? 'Saving…' : 'Save'}
             onPress={handleSave}
             disabled={updateExample.isPending}
           />
           <Spacer size={8} />
-          <Button title="Cancel" onPress={handleCancelEdit} variant="secondary" disabled={updateExample.isPending} />
+          <Button testID="example-detail-cancel" title="Cancel" onPress={handleCancelEdit} variant="secondary" disabled={updateExample.isPending} />
         </>
       ) : (
         <>
@@ -127,9 +129,10 @@ export default function ExampleDetailScreen({ route, navigation }: Props) {
           </View>
 
           <Spacer size={24} />
-          <Button title="Edit" onPress={handleEdit} disabled={isMutating} />
+          <Button testID="example-detail-edit" title="Edit" onPress={handleEdit} disabled={isMutating} />
           <Spacer size={8} />
           <Button
+            testID="example-detail-delete"
             title={deleteExample.isPending ? 'Deleting…' : 'Delete'}
             onPress={handleDelete}
             variant="secondary"

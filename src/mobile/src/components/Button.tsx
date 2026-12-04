@@ -7,6 +7,7 @@ interface ButtonProps {
   onPress: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
+  testID?: string;
 }
 
 export default function Button({
@@ -14,11 +15,13 @@ export default function Button({
   onPress,
   variant = 'primary',
   disabled = false,
+  testID,
 }: ButtonProps) {
   const isPrimary = variant === 'primary';
 
   return (
     <Pressable
+      testID={testID}
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [

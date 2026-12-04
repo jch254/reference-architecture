@@ -37,7 +37,7 @@ export default function HomeScreen({ navigation }: Props) {
       <Spacer size={24} />
       <View style={styles.sectionHeader}>
         <Typography variant="title">Examples</Typography>
-        <Button title="+" onPress={() => navigation.navigate('ExampleCreate')} />
+        <Button testID="home-create-example" title="+" onPress={() => navigation.navigate('ExampleCreate')} />
       </View>
       <Spacer size={8} />
 
@@ -47,11 +47,13 @@ export default function HomeScreen({ navigation }: Props) {
         <Typography variant="body">Failed to load examples</Typography>
       ) : examples.data && examples.data.length > 0 ? (
         <FlatList
+          testID="home-list"
           data={examples.data}
           keyExtractor={(item) => item.id}
           scrollEnabled={false}
           renderItem={({ item }) => (
             <Pressable
+              testID={`home-example-${item.id}`}
               style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}
               onPress={() => navigation.navigate('ExampleDetail', { id: item.id, name: item.name })}
             >
