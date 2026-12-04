@@ -15,3 +15,6 @@ dist/
 src/frontend/dist/
 src/frontend/node_modules/
 *.tsbuildinfo
+
+# Test coverage reports
+coverage/

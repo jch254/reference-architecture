@@ -12,6 +12,7 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "test": "jest",
+    "test:cov": "jest --coverage",
     "validate": "tsx scripts/validate-system.ts"
   },
   "dependencies": {
