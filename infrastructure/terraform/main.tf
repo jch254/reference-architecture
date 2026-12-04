@@ -208,6 +208,9 @@ module "dynamodb_single_table" {
   source = "github.com/jch254/terraform-modules//dynamodb-single-table?ref=1.19.1"
 
   name = "${var.name}-entities"
+
+  # Demo data only, so the ~35-day continuous backup window is not worth paying for.
+  point_in_time_recovery_enabled = false
 }
 
 # IAM — ECS Runtime Roles
