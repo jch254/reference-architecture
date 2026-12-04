@@ -29,8 +29,14 @@ phases:
       # ECS runs on ARM64 (Graviton) but CodeBuild ARM_CONTAINER is not offered
       # in ap-southeast-4, so register QEMU to build linux/arm64 on x86.
       - docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3 --install arm64
-      - npm install -g pnpm@9
+      # Same pnpm major as local development: pnpm-workspace.yaml holds pnpm
+      # 11 build-script approvals, which pnpm 9 rejects. pnpm 11 needs Node >= 22.13.
+      - node --version
+      - npm install -g pnpm@11
       - pnpm install --frozen-lockfile
+      # The deploy stops here if a backend unit test fails. The web, mobile and
+      # end-to-end suites run on GitHub Actions (.github/workflows/test.yml).
+      - pnpm test
       - export IMAGE_TAG=${CODEBUILD_RESOLVED_SOURCE_VERSION:0:8}
       - chmod +x infrastructure/terraform/deploy-infrastructure.bash
       - chmod +x infrastructure/terraform/cloudflare/deploy-cloudflare.bash

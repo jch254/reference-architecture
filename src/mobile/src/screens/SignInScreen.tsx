@@ -40,6 +40,7 @@ export default function SignInScreen({ navigation }: Props) {
       </Typography>
       <Spacer size={24} />
       <TextInput
+        testID="sign-in-email"
         style={styles.input}
         placeholder="Email address"
         keyboardType="email-address"
@@ -49,7 +50,7 @@ export default function SignInScreen({ navigation }: Props) {
         onChangeText={setEmail}
       />
       <Spacer />
-      <Button title={loading ? 'Sending…' : 'Send Link'} onPress={handleRequestLink} disabled={loading} />
+      <Button testID="sign-in-submit" title={loading ? 'Sending…' : 'Send Link'} onPress={handleRequestLink} disabled={loading} />
     </ScreenLayout>
   );
 }

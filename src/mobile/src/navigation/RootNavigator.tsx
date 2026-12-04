@@ -43,7 +43,7 @@ export default function RootNavigator() {
               component={HomeScreen}
               options={({ navigation: nav }) => ({
                 headerRight: () => (
-                  <Pressable onPress={() => nav.navigate('Settings')}>
+                  <Pressable testID="home-settings" onPress={() => nav.navigate('Settings')}>
                     <Text style={{ fontSize: 22 }}>⚙</Text>
                   </Pressable>
                 ),

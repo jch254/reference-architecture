@@ -32,6 +32,7 @@ export default function ExampleCreateScreen({ navigation }: Props) {
       <Typography variant="title">New Example</Typography>
       <Spacer size={24} />
       <TextInput
+        testID="example-create-name"
         style={styles.input}
         placeholder="Name"
         value={name}
@@ -40,6 +41,7 @@ export default function ExampleCreateScreen({ navigation }: Props) {
       />
       <Spacer />
       <Button
+        testID="example-create-submit"
         title={createExample.isPending ? 'Creating…' : 'Create'}
         onPress={handleCreate}
         disabled={createExample.isPending}
