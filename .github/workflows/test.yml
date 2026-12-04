@@ -1,0 +1,68 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: Unit (${{ matrix.package.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - { name: backend, dir: . }
+          - { name: web, dir: src/frontend }
+          - { name: mobile, dir: src/mobile }
+    defaults:
+      run:
+        working-directory: ${{ matrix.package.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      # Fails below the coverage floor set in each package's test config.
+      - run: pnpm test:cov
+
+  e2e:
+    name: End to end (web)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      dynamodb-local:
+        image: amazon/dynamodb-local:latest
+        ports:
+          - 8000:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+        working-directory: src/frontend
+      - run: pnpm install --frozen-lockfile
+        working-directory: src/e2e
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: src/e2e
+      # Builds the backend and the web app, then plays them in a browser.
+      - run: pnpm test:fresh
+        working-directory: src/e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: src/e2e/test-results
+          retention-days: 7
