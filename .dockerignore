@@ -7,3 +7,6 @@ example-project
 src/frontend/node_modules
 src/frontend/dist
 *.tsbuildinfo
+src/mobile
+# pnpm 11 build approvals; the images use pnpm 9, which needs no approvals
+**/pnpm-workspace.yaml
